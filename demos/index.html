@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ejemplos de asistentes de WhatsApp para clínicas, veterinarias, gimnasios y restaurantes. Sample WhatsApp assistant demos.">
+<title>AIWorker365 Demos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: header, industry tabs, then a phone chat beside an owner-side panel; stacks on phones */
+:root{
+  --bg:#f3f6f4;--surface:#ffffff;--ink:#16211d;--muted:#5b6b64;--line:#dce4df;
+  --accent:#0f7a5c;--accent-ink:#ffffff;--bubble-in:#ffffff;--bubble-out:#d7f3e4;--chat-bg:#e9efeb;--warn-bg:#fff4d6;--warn-ink:#6b4e00;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1714;--surface:#16211d;--ink:#e8f0ec;--muted:#9bb0a7;--line:#27362f;
+  --accent:#3ec79a;--accent-ink:#06231a;--bubble-in:#1f2d27;--bubble-out:#14503b;--chat-bg:#0c1411;--warn-bg:#3a2f0e;--warn-ink:#f2d98a;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1714;--surface:#16211d;--ink:#e8f0ec;--muted:#9bb0a7;--line:#27362f;
+  --accent:#3ec79a;--accent-ink:#06231a;--bubble-in:#1f2d27;--bubble-out:#14503b;--chat-bg:#0c1411;--warn-bg:#3a2f0e;--warn-ink:#f2d98a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1000px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:20px}
+.logo{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.01em}
+.logo span{color:var(--accent)}
+.lang{font:600 13px var(--body);background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.lang:hover{border-color:var(--accent)}
+h1{font-family:var(--display);font-size:clamp(28px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;max-width:20ch}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 22px}
+.sample-flag{display:inline-block;background:var(--warn-bg);color:var(--warn-ink);font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;margin-bottom:20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{font:500 14px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tab:focus-visible,.lang:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+.phone{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.phone-top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--accent);color:var(--accent-ink)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-ink);color:var(--accent);display:grid;place-items:center;font-weight:700;font-family:var(--display)}
+.pname{font-weight:600;line-height:1.2}.pstat{font-size:12px;opacity:.85}
+.chat{background:var(--chat-bg);padding:14px 12px;min-height:420px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;padding:8px 11px;border-radius:12px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;animation:pop .25s ease-out both}
+.msg small{display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:2px}
+.msg.c{align-self:flex-end;background:var(--bubble-out);border-top-right-radius:3px}
+.msg.b{align-self:flex-start;background:var(--bubble-in);border-top-left-radius:3px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.msg{animation:none}}
+.phone-foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface)}
+.btn{font:600 14px var(--body);border-radius:10px;padding:10px 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.side h2{font-family:var(--display);font-size:22px;margin:0 0 8px;letter-spacing:-.01em}
+.side p{color:var(--muted);margin:0 0 14px}
+.owner{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.owner h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.owner dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.owner dt{color:var(--muted)}.owner dd{margin:0;font-weight:500}
+.cta{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cta h3{font-family:var(--display);margin:0 0 6px;font-size:18px}
+.cta p{margin:0 0 12px}
+.contact{font-size:14px;color:var(--muted);margin-top:12px}
+footer{margin-top:36px;color:var(--muted);font-size:13px;max-width:70ch}
+@media (max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.chat{min-height:0}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="/" style="text-decoration:none;color:inherit">AI<span>Worker</span>365</a>
+  <button class="lang" id="lang" type="button" aria-label="Cambiar idioma / Switch language">EN</button>
+</header>
+
+<h1 id="h1"></h1>
+<p class="lead" id="lead"></p>
+<div class="sample-flag" id="flag"></div>
+
+<div class="tabs" role="tablist" id="tabs"></div>
+
+<div class="stage">
+  <div class="phone">
+    <div class="phone-top"><div class="avatar" id="av"></div><div><div class="pname" id="pname"></div><div class="pstat" id="pstat"></div></div></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="phone-foot"><button class="btn" id="replay" type="button"></button></div>
+  </div>
+  <div class="side">
+    <h2 id="sideH"></h2>
+    <p id="sideP"></p>
+    <div class="owner"><h3 id="ownerH"></h3><dl id="owner"></dl></div>
+    <div class="cta">
+      <h3 id="ctaH"></h3>
+      <p id="ctaP"></p>
+      <a class="btn primary" id="book" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1uAKwJDyBFZ8aajHBQ1UkpLOYrxwEao3jWqAU91YLdjDLQ119taOtYEQdh4YH9G-M0aMVtl-P6"></a>
+      <div class="contact">aiworker365.com &middot; hello@aiworker365.com</div>
+    </div>
+  </div>
+</div>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+(function(){
+var UI={
+ es:{h1:"Así atiende tu WhatsApp, las 24 horas",lead:"Cuatro ejemplos de asistentes que contestan preguntas, agendan citas y avisan al dueño. Elige un tipo de negocio y mira la conversación.",
+  flag:"Demos de ejemplo con datos ficticios. No son resultados de clientes.",replay:"Ver de nuevo",sideH:"Qué pasa del otro lado",ownerH:"El dueño recibe en su WhatsApp",
+  ctaH:"¿Lo quieres para tu negocio?",ctaP:"Preparo una demo gratis con los datos reales de tu negocio. Llamada de 15 minutos, sin compromiso.",book:"Agendar llamada",
+  foot:"Los nombres, precios y horarios de estas conversaciones son inventados para mostrar cómo funciona. Tu asistente usaría la información real de tu negocio y tú apruebas todo antes de activarlo.",btn:"EN",online:"en línea"},
+ en:{h1:"How your WhatsApp answers customers, 24 hours a day",lead:"Four sample assistants that answer questions, book appointments and notify the owner. Pick a business type and watch the conversation.",
+  flag:"Sample demos with made-up data. These are not client results.",replay:"Replay",sideH:"What happens on the other side",ownerH:"The owner gets on their phone",
+  ctaH:"Want this for your business?",ctaP:"I'll build a free demo with your real business details. 15-minute call, no commitment.",book:"Book a call",
+  foot:"Names, prices and hours in these conversations are made up to show how it works. Your assistant would use your real business information, and you approve everything before it goes live.",btn:"ES",online:"online"}
+};
+var D=[
+{id:"dental",tab:{es:"Clínica dental",en:"Dental clinic"},
+ es:{name:"Clínica Dental Ejemplo",sub:"Pacientes nuevos y citas",msgs:[
+  ["c","Hola, ¿cuánto cuesta una limpieza dental?","10:02"],
+  ["b","Hola, soy el asistente de Clínica Dental Ejemplo. La limpieza con revisión cuesta $80 USD ($1,400 MXN). ¿Quieres agendar una cita?","10:02"],
+  ["c","Sí, ¿tienen lugar el sábado?","10:03"],
+  ["b","El sábado tengo 9:00, 10:30 y 12:00. ¿Cuál te acomoda?","10:03"],
+  ["c","A las 10:30","10:03"],
+  ["b","Perfecto. ¿Me das tu nombre completo para la cita?","10:03"],
+  ["c","María López","10:04"],
+  ["b","Listo, María. Tu limpieza quedó el sábado a las 10:30. Te mando un recordatorio el viernes. Si tienes dolor o una urgencia, escríbeme y te paso con el doctor.","10:04"]],
+  owner:[["Paciente","María López"],["Servicio","Limpieza dental"],["Cita","Sábado 10:30"],["Pendiente","Ninguno, ya confirmada"]]},
+ en:{name:"Sample Dental Clinic",sub:"New patients and appointments",msgs:[
+  ["c","Hi, how much is a dental cleaning?","10:02"],
+  ["b","Hi, I'm the Sample Dental Clinic assistant. A cleaning with exam is $80 USD. Would you like to book?","10:02"],
+  ["c","Yes, do you have Saturday?","10:03"],
+  ["b","On Saturday I have 9:00, 10:30 and 12:00. Which works for you?","10:03"],
+  ["c","10:30","10:03"],
+  ["b","Great. Can I get your full name for the appointment?","10:03"],
+  ["c","Maria Lopez","10:04"],
+  ["b","Done, Maria. Your cleaning is booked Saturday at 10:30. I'll send a reminder on Friday. If you have pain or an emergency, message me and I'll connect you with the doctor.","10:04"]],
+  owner:[["Patient","Maria Lopez"],["Service","Dental cleaning"],["Appointment","Saturday 10:30"],["Pending","None, already confirmed"]]}},
+{id:"vet",tab:{es:"Veterinaria",en:"Veterinarian"},
+ es:{name:"Veterinaria Ejemplo",sub:"Consultas y vacunas",msgs:[
+  ["c","Buenas noches, mi perro no quiere comer desde ayer","21:40"],
+  ["b","Hola, soy el asistente de Veterinaria Ejemplo. Lamento eso. ¿Tiene vómito, diarrea o decaimiento? ¿Cuántos años tiene?","21:40"],
+  ["c","Vomitó dos veces y está muy quieto. Tiene 3 años","21:41"],
+  ["b","Gracias. Por los síntomas es mejor que lo vea un veterinario hoy. Ya avisé al doctor de guardia y te va a llamar en unos minutos. ¿Cuál es tu nombre y tu número?","21:41"],
+  ["c","Carlos, 686 000 0000","21:41"],
+  ["b","Gracias, Carlos. El doctor te llama en breve. Mientras tanto no le des comida ni medicinas. Si prefieres venir, estamos abiertos en urgencias hasta las 24:00.","21:42"]],
+  owner:[["Cliente","Carlos"],["Mascota","Perro, 3 años"],["Motivo","No come, 2 vómitos, decaído"],["Prioridad","Urgente: llamar ahora"]]},
+ en:{name:"Sample Veterinary",sub:"Visits and vaccines",msgs:[
+  ["c","Good evening, my dog hasn't eaten since yesterday","21:40"],
+  ["b","Hi, I'm the Sample Veterinary assistant. I'm sorry to hear that. Any vomiting, diarrhea or low energy? How old is he?","21:40"],
+  ["c","He vomited twice and is very still. He's 3","21:41"],
+  ["b","Thank you. With those symptoms a vet should see him today. I've alerted the doctor on call and they'll phone you in a few minutes. What's your name and number?","21:41"],
+  ["c","Carlos, 686 000 0000","21:41"],
+  ["b","Thanks, Carlos. The doctor will call shortly. Don't give food or medicine for now. If you'd rather come in, our emergency desk is open until midnight.","21:42"]],
+  owner:[["Client","Carlos"],["Pet","Dog, 3 years"],["Reason","Not eating, 2 vomits, lethargic"],["Priority","Urgent: call now"]]}},
+{id:"gym",tab:{es:"Gimnasio",en:"Gym"},
+ es:{name:"Gimnasio Ejemplo",sub:"Membresías y clases",msgs:[
+  ["c","¿Qué planes tienen y a qué hora son las clases de spinning?","18:15"],
+  ["b","Hola, soy el asistente de Gimnasio Ejemplo. Planes: mensual $25 USD, trimestral $65 USD y pase de un día $5 USD. Spinning: lunes, miércoles y viernes a las 6:30 am y 7:00 pm.","18:15"],
+  ["c","¿Puedo probar antes de inscribirme?","18:16"],
+  ["b","Sí, tienes un pase de prueba gratis de un día. ¿Qué día quieres venir y cuál es tu nombre?","18:16"],
+  ["c","Mañana a las 7 pm, soy Luis","18:16"],
+  ["b","Listo, Luis. Pase de prueba para mañana en la clase de spinning de las 7:00 pm. Trae ropa cómoda y una toalla. Cualquier cambio, escríbeme por aquí.","18:17"]],
+  owner:[["Prospecto","Luis"],["Interés","Spinning, pase de prueba"],["Día","Mañana 7:00 pm"],["Seguimiento","Preguntar por plan al salir"]]},
+ en:{name:"Sample Gym",sub:"Memberships and classes",msgs:[
+  ["c","What plans do you have and when are the spinning classes?","18:15"],
+  ["b","Hi, I'm the Sample Gym assistant. Plans: monthly $25 USD, quarterly $65 USD, day pass $5 USD. Spinning: Mon, Wed and Fri at 6:30 am and 7:00 pm.","18:15"],
+  ["c","Can I try it before signing up?","18:16"],
+  ["b","Yes, you get a free one-day trial pass. Which day would you like to come, and what's your name?","18:16"],
+  ["c","Tomorrow at 7 pm, I'm Luis","18:16"],
+  ["b","Done, Luis. Trial pass for tomorrow's 7:00 pm spinning class. Bring comfortable clothes and a towel. Message me here if anything changes.","18:17"]],
+  owner:[["Prospect","Luis"],["Interest","Spinning, trial pass"],["Day","Tomorrow 7:00 pm"],["Follow-up","Ask about a plan after class"]]}},
+{id:"food",tab:{es:"Restaurante",en:"Restaurant"},
+ es:{name:"Restaurante Ejemplo",sub:"Reservaciones y menú",msgs:[
+  ["c","Hola, quiero reservar para 6 personas el viernes","12:20"],
+  ["b","Hola, soy el asistente de Restaurante Ejemplo. El viernes tengo mesa para 6 a las 7:00, 8:30 o 9:30 pm. ¿Cuál prefieres?","12:20"],
+  ["c","8:30. Es cumpleaños de mi mamá","12:21"],
+  ["b","Muchas felicidades a tu mamá. Anoto la reservación a las 8:30 pm para 6 y la celebración. ¿A nombre de quién?","12:21"],
+  ["c","Ana Ruiz","12:21"],
+  ["b","Listo, Ana. Viernes 8:30 pm, 6 personas, cumpleaños. El menú del día y los precios están aquí: [enlace al menú]. Te escribo el viernes para confirmar.","12:22"]],
+  owner:[["Reservación","Ana Ruiz, 6 personas"],["Fecha","Viernes 8:30 pm"],["Nota","Cumpleaños, preparar postre"],["Confirmación","Automática el viernes"]]},
+ en:{name:"Sample Restaurant",sub:"Reservations and menu",msgs:[
+  ["c","Hi, I'd like to book for 6 people on Friday","12:20"],
+  ["b","Hi, I'm the Sample Restaurant assistant. On Friday I have a table for 6 at 7:00, 8:30 or 9:30 pm. Which do you prefer?","12:20"],
+  ["c","8:30. It's my mom's birthday","12:21"],
+  ["b","Happy birthday to your mom. I'll note the 8:30 pm reservation for 6 and the celebration. Under what name?","12:21"],
+  ["c","Ana Ruiz","12:21"],
+  ["b","Done, Ana. Friday 8:30 pm, 6 guests, birthday. Today's menu and prices are here: [menu link]. I'll message you Friday to confirm.","12:22"]],
+  owner:[["Reservation","Ana Ruiz, party of 6"],["Date","Friday 8:30 pm"],["Note","Birthday, prepare dessert"],["Confirmation","Automatic on Friday"]]}}
+];
+var lang="es",cur=0,timers=[];
+try{var s=localStorage.getItem("demo-lang");if(s==="en"||s==="es")lang=s;else if((navigator.language||"").toLowerCase().indexOf("en")===0)lang="en"}catch(e){}
+var $=function(id){return document.getElementById(id)};
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function bubble(m){return '<div class="msg '+m[0]+'">'+esc(m[1])+'<small>'+m[2]+'</small></div>'}
+
+function render(animate){
+  clearTimers();
+  var u=UI[lang],d=D[cur][lang];
+  document.documentElement.lang=lang;
+  $("h1").textContent=u.h1;$("lead").textContent=u.lead;$("flag").textContent=u.flag;
+  $("replay").textContent=u.replay;$("sideH").textContent=u.sideH;$("sideP").textContent=d.sub;
+  $("ownerH").textContent=u.ownerH;$("ctaH").textContent=u.ctaH;$("ctaP").textContent=u.ctaP;$("book").textContent=u.book;
+  $("foot").textContent=u.foot;$("lang").textContent=u.btn;
+  $("av").textContent=d.name.charAt(0);$("pname").textContent=d.name;$("pstat").textContent=u.online;
+  $("owner").innerHTML=d.owner.map(function(r){return "<dt>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd>"}).join("");
+  $("tabs").innerHTML=D.map(function(x,i){return '<button class="tab" role="tab" type="button" data-i="'+i+'" aria-selected="'+(i===cur)+'">'+esc(x.tab[lang])+'</button>'}).join("");
+  var chat=$("chat");chat.innerHTML="";
+  if(animate&&!reduce){
+    d.msgs.forEach(function(m,i){timers.push(setTimeout(function(){chat.insertAdjacentHTML("beforeend",bubble(m))},i*1100))});
+  }else{
+    chat.innerHTML=d.msgs.map(bubble).join("");
+  }
+}
+$("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(!b)return;cur=+b.getAttribute("data-i");render(true)});
+$("replay").addEventListener("click",function(){render(true)});
+$("lang").addEventListener("click",function(){lang=lang==="es"?"en":"es";try{localStorage.setItem("demo-lang",lang)}catch(e){}render(false)});
+render(false);
+})();
+</script>
+</body>
+</html>
